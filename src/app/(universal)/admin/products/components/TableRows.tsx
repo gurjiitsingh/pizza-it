@@ -39,7 +39,7 @@ function TableRows({ product }: { product: ProductType }) {
         )
       : "";
 
-  const statusLabel = product.status ?? "draft";
+  const statusLabel = product.publishStatus ?? "draft";
   const statusStyles = {
     published: "bg-green-100 text-green-800",
     draft: "bg-yellow-100 text-yellow-800",
@@ -84,8 +84,15 @@ function TableRows({ product }: { product: ProductType }) {
   return (
     <TableRow
       key={product.id}
-      className="whitespace-nowrap hover:bg-green-50 dark:hover:bg-zinc-800 transition rounded-xl"
+      className="whitespace-nowrap hover:bg-green-50 dark:hover:bg-zinc-100 transition rounded-xl"
     >
+      <TableCell className="text-sm font-medium text-gray-700">
+  {product.searchCode ? (
+    <span>{product.searchCode}</span>
+  ) : (
+    <span className="text-gray-400 italic">—</span>
+  )}
+</TableCell>
       {/* 🖼 Product Image */}
       <TableCell>
         <div className="px-3 py-1 text-center min-w-[100px]">
