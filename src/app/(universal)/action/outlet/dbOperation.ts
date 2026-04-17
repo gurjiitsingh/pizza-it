@@ -5,6 +5,7 @@ import { countryConfig } from "@/lib/config/countryConfig";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { outletSchema } from "@/lib/types/outletType";
 import { FieldValue } from "firebase-admin/firestore";
+import { cache } from "react";
 
 
 
@@ -139,3 +140,34 @@ export async function deleteOutlet(outletId: string) {
 }
 
 
+export const getOutlet = cache(async () => {
+  const snap = await adminDb
+    .collection("outlets")
+    .where("isActive", "==", true) // ✅ IMPORTANT FIX
+    .limit(1)
+    .get();
+
+  if (snap.empty) return null;
+
+  const doc = snap.docs[0];
+  const data = doc.data();
+
+  return {
+    outletId: doc.id,
+    outletName: data.outletName,
+    addressLine1: data.addressLine1,
+    addressLine2: data.addressLine2,
+    city: data.city,
+    phone: data.phone,
+    phone2: data.phone2,
+    email: data.email,
+    footerNote: data.footerNote,
+    currencySymbol: data.currencySymbol,
+
+    // ✅ keep this
+    web: data.web,
+     updatedAt: data.updatedAt
+      ? data.updatedAt.toDate().toISOString()
+      : null,
+  };
+});
