@@ -11,7 +11,7 @@ import CategorySlider from "@/custom/slider/CategorySlider";
 import HeroSectionCustom from "@/custom/cus-com/HeroSectionCustom";
  
  
-import HeroSlider from "@/custom/cus-com/HeroSlider";
+ 
  
 import FontComparison from "@/custom/FontComparison";
 
