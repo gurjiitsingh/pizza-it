@@ -1,33 +1,84 @@
 import { z } from "zod";
 
+
+
+export type ProductImageType = {
+  id: string;
+  url: string;
+  name?: string;
+  sortOrder: number;
+};
+
+export type ProductOptionValueType = {
+  id: string;
+  name: string;
+  color?: string;
+  sortOrder: number;
+};
+export type ProductOptionType = {
+  id: string;
+  name: string;
+  values: ProductOptionValueType[];
+};
+
 export type ProductType = {
-  id: string ;
+  id: string;
   name: string;
   price: number;
-  stockQty: number;
+  quantity: number | null;
+  taxCategory: string | null;
+   discountEligible?: boolean;
   discountPrice: number | undefined;
   categoryId: string;
+  masterCategoryId?: string;
+  masterCategoryName?: string;
   productCat: string | undefined;
   baseProductId: string;
   productDesc: string;
   sortOrder: number;
   image: string;
+   images?: ProductImageType[];
+   options?: ProductOptionType[];
   isFeatured: boolean;
-  purchaseSession: string | null;
-  quantity: number | null;
-  flavors: boolean;
+  favorite:boolean;
+  flavors?: boolean;
   publishStatus: 'published' | 'draft';
   stockStatus: 'in_stock' | 'out_of_stock';
+
 
   searchCode?: string | null;   // barcode / short code / SKU (nullable)
   // NEW FIELDS
   taxRate: number | undefined;
   taxType: 'inclusive' | 'exclusive' | undefined;
 
+   taxRate1: number | undefined;
+  taxType1: 'inclusive' | 'exclusive' | undefined;
+
   parentId?: string;
   hasVariants?: boolean;
+  hasModifier?: boolean;
   type?: 'parent' | 'variant';
+
+  purchaseSession: string | null;
+
+
+  // NEW STOCK MAINTAIN
+  productMode?:
+  | "raw_stock"
+  | "finished_stock"
+  | "simple";
+
+  sku?: string;
+  barcode?: string;
+  currentStock?: number;
+  minStock?: number;      // alert level
+
+  // FOR SIMPLE PRODUCTS ONLY
+  inventoryItemId?: string;
+  trackInventory?: boolean;
+  allowNegativeStock?: boolean;
 };
+
 
 
 
@@ -38,13 +89,14 @@ export const newProductSchema = z.object({
   parentId: z.string().optional(),
   hasVariants: z.boolean().optional(),
   type: z.enum(["parent", "variant"]).optional(),
-searchCode: z.string().max(50).optional(),
+  searchCode: z.string().max(50).optional(),
   // --------------------------
   // MANDATORY
   // --------------------------
 
   name: z.string().min(1, { message: "Product name is required" }),
 
+taxCategory: z.string().optional().default("FOOD_GST"),
   price: z
     .union([z.string(), z.number()])
     .refine((val) => {
@@ -61,14 +113,14 @@ searchCode: z.string().max(50).optional(),
     }, { message: "Invalid sort order" }),
 
   categoryId: z.string().min(1, { message: "Please select category" }),
-
+masterCategoryId: z.string().optional(),
   // --------------------------
   // ✅ NEW STATUS FIELDS (CLEAN)
   // --------------------------
 
   publishStatus: z
-  .enum(["published", "draft"])
-  .default("published"),
+    .enum(["published", "draft"])
+    .default("published"),
 
   stockStatus: z
     .enum(["in_stock", "out_of_stock"])
@@ -92,7 +144,7 @@ searchCode: z.string().max(50).optional(),
       { message: "Invalid discount price" }
     ),
 
-  stockQty: z
+  currentStock: z
     .union([z.string(), z.number()])
     .optional()
     .transform((val) =>
@@ -127,6 +179,21 @@ searchCode: z.string().max(50).optional(),
     ),
 
   taxType: z.enum(["inclusive", "exclusive"]).optional(),
+
+  taxRate1: z
+    .union([z.string(), z.number()])
+    .optional()
+    .transform((val) =>
+      val === undefined || val === ""
+        ? undefined
+        : Number(val.toString().replace(",", "."))
+    )
+    .refine(
+      (val) => val === undefined || (!isNaN(val) && val >= 0),
+      { message: "Invalid tax rate" }
+    ),
+
+  taxType1: z.enum(["inclusive", "exclusive"]).optional(),
 });
 
 
@@ -137,7 +204,8 @@ export const editProductSchema = z.object({
   parentId: z.string().optional(),
   hasVariants: z.boolean().optional(),
   type: z.enum(["parent", "variant"]).optional(),
-searchCode: z.string().max(50).optional(),
+  masterCategoryId: z.string().optional(),
+  searchCode: z.string().max(50).optional(),
   // --------------------------
   // REQUIRED
   // --------------------------
@@ -165,7 +233,7 @@ searchCode: z.string().max(50).optional(),
       "Invalid discount price"
     ),
 
-  stockQty: z
+  currentStock: z
     .string()
     .optional()
     .refine(
@@ -194,9 +262,9 @@ searchCode: z.string().max(50).optional(),
   // ✅ NEW STATUS FIELDS (CLEAN)
   // --------------------------
 
-publishStatus: z
-  .enum(["published", "draft"])
-  .default("published"),
+  publishStatus: z
+    .enum(["published", "draft"])
+    .default("published"),
 
   stockStatus: z
     .enum(["in_stock", "out_of_stock"])
@@ -218,6 +286,18 @@ publishStatus: z
   taxType: z
     .enum(["inclusive", "exclusive"])
     .optional(),
+
+    taxRate1: z
+    .string()
+    .optional()
+    .refine(
+      (value) => !value || /^\d*[.,]?\d*$/.test(value),
+      "Invalid tax rate"
+    ),
+
+  taxType1: z
+    .enum(["inclusive", "exclusive"])
+    .optional(),
 });
 
 export type TeditProductSchema = z.infer<typeof editProductSchema>;
@@ -227,4 +307,4 @@ export type TeditProductSchema = z.infer<typeof editProductSchema>;
 
 
 
- 
+

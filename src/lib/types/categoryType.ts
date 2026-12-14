@@ -3,6 +3,8 @@ import { z } from "zod";
 export type categoryType = {
   id: string;
   name: string;
+  masterCategoryId?: string;
+  masterCategoryName?: string;
   desc: string;
   productDesc?: string;
   slug?: string | undefined;
@@ -12,6 +14,8 @@ export type categoryType = {
   disablePickupDiscount?: boolean | undefined;
   taxRate?: string | number;
   taxType: "inclusive" | "exclusive" | undefined;
+   taxRate1?: string | number;
+  taxType1: "inclusive" | "exclusive" | undefined;
 };
 
 
@@ -23,7 +27,9 @@ export const categorySchema = z.object({
     .trim()
     .min(1, { message: "Category name is required" })
     .max(70, { message: "Category name is to long" }),
+    masterCategoryId: z.string().optional(),
   sortOrder: z.string().optional(),
+  
   desc: z
     .string().optional(),    
     oldImageUrl: z.any().optional(),
@@ -58,6 +64,7 @@ export const editCategorySchema = z.object({
     .trim()
     .min(1, { message: "Category name is required" })
     .max(70, { message: "Category name is to long" }),
+      masterCategoryId: z.string().optional(),
   desc: z
     .string()
    .optional(), 
@@ -70,6 +77,7 @@ export const editCategorySchema = z.object({
   oldImageUrl: z.any().optional(),
   isFeatured: z.string().optional(), 
   disablePickupDiscount: z.boolean().optional(),
+
     taxRate: z
     .string()
     .optional()
@@ -80,6 +88,19 @@ export const editCategorySchema = z.object({
     ),
 
   taxType: z
+    .enum(["inclusive", "exclusive"])
+    .optional(),
+
+        taxRate1: z
+    .string()
+    .optional()
+    .refine(
+      (value) =>
+        !value || /^\d*[.,]?\d*$/.test(value),
+      "Invalid tax rate"
+    ),
+
+  taxType1: z
     .enum(["inclusive", "exclusive"])
     .optional(),
 });

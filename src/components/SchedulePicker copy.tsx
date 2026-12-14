@@ -1,160 +1,251 @@
 "use client";
 
-import { useCartContext } from "@/store/CartContext";
 import { useEffect, useState } from "react";
+import { useCartContext } from "@/store/CartContext";
+import { DaySchedule, TimeSlot } from "@/lib/types/daySchedule";
+import { toZonedTime } from "date-fns-tz";
+
+const RESTAURANT_TIME_ZONE =
+  process.env.NEXT_PUBLIC_DEFAULT_TIMEZONE || "Europe/Madrid";
+
+const MIN_BUFFER_MINUTES = 30;
+const SLOT_INTERVAL = 15;
 
 type Props = {
   onChange: (dateTime: string) => void;
-  openTime?: string;
-  closeTime?: string;
+  schedule: DaySchedule[];
 };
 
 export default function SchedulePicker({
   onChange,
-  openTime = "11:00",
-  closeTime = "23:00",
+  schedule,
 }: Props) {
-  const [selectedDate, setSelectedDate] = useState<string>("");
-  const [selectedTime, setSelectedTime] = useState<string>("");
-const { setScheduledAt } = useCartContext();
-  const today = new Date();
+  const { setScheduledAt } = useCartContext();
 
-  const formatDate = (d: Date) =>
-    d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+  const [selectedDate, setSelectedDate] = useState("");
+  const [selectedTime, setSelectedTime] = useState("");
 
-  const formatWeekday = (d: Date) =>
-    d.toLocaleDateString("en-GB", { weekday: "long" });
+  // Get current date and time in restaurant timezone.
+  const getRestaurantToday = () =>
+    toZonedTime(new Date(), RESTAURANT_TIME_ZONE);
 
-  const formatISO = (d: Date) => d.toISOString().split("T")[0];
+  const formatISO = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
 
-  //  Only Today → Next 6 days
-  const getDays = () => {
-    return Array.from({ length: 7 }).map((_, i) => {
-      const d = new Date();
-      d.setDate(today.getDate() + i);
+    return `${year}-${month}-${day}`;
+  };
 
-      let label = formatWeekday(d);
-      if (i === 0) label = "Today";
-      if (i === 1) label = "Tomorrow";
+  const toMinutes = (time: string) => {
+    const [hours, minutes] = time.split(":").map(Number);
+    return hours * 60 + minutes;
+  };
+
+  const toTime = (minutes: number) =>
+    `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(
+      minutes % 60
+    ).padStart(2, "0")}`;
+
+  const isValidTime = (time: string) =>
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+
+  const isValidSlot = (slot: TimeSlot) =>
+    isValidTime(slot.open) &&
+    isValidTime(slot.close) &&
+    slot.open !== slot.close;
+
+  // Generate the next 7 calendar dates in restaurant-local time.
+  const getNext7Days = () => {
+    const today = getRestaurantToday();
+
+    const year = today.getFullYear();
+    const month = today.getMonth();
+    const day = today.getDate();
+
+    return Array.from({ length: 7 }, (_, i) => {
+      const date = new Date(Date.UTC(year, month, day + i, 12));
+
+      const value = [
+        date.getUTCFullYear(),
+        String(date.getUTCMonth() + 1).padStart(2, "0"),
+        String(date.getUTCDate()).padStart(2, "0"),
+      ].join("-");
+
+      const weekday = new Intl.DateTimeFormat("en-US", {
+        weekday: "long",
+        timeZone: "UTC",
+      }).format(date);
 
       return {
-        label,
-        date: formatDate(d),
-        value: formatISO(d),
+        label:
+          i === 0
+            ? "Today"
+            : i === 1
+              ? "Tomorrow"
+              : weekday,
+        value,
       };
     });
   };
 
-  const toMinutes = (time: string) => {
-    const [h, m] = time.split(":").map(Number);
-    return h * 60 + m;
-  };
+  // Find all opening periods for the selected day.
+  const getOpenSlots = (): TimeSlot[] => {
+    if (!selectedDate) return [];
 
-  const toTime = (m: number) =>
-    `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(
-      2,
-      "0"
-    )}`;
+    const [year, month, day] = selectedDate.split("-").map(Number);
 
-  const getSlots = () => {
-    const open = toMinutes(openTime);
-    const close = toMinutes(closeTime);
-    const now = new Date();
+    const date = new Date(Date.UTC(year, month - 1, day, 12));
 
-    let start = open;
+    const dayName = new Intl.DateTimeFormat("en-US", {
+      weekday: "long",
+      timeZone: "UTC",
+    })
+      .format(date)
+      .toLowerCase();
 
-    // If today, prevent past time selection
-    if (selectedDate === formatISO(today)) {
-      const nowMinutes = now.getHours() * 60 + now.getMinutes();
-      start = Math.max(open, Math.ceil(nowMinutes / 15) * 15);
+    const daySchedule = schedule.find(
+      (item) => item.day.trim().toLowerCase() === dayName
+    );
+
+    if (!daySchedule || !daySchedule.isOpen) {
+      return [];
     }
 
-    const slots: string[] = [];
-    for (let i = start; i < close; i += 15) {
-      slots.push(toTime(i));
+    if (!Array.isArray(daySchedule.slots)) {
+      return [];
     }
 
-    return slots;
+    return daySchedule.slots
+      .filter(isValidSlot)
+      .sort((a, b) => toMinutes(a.open) - toMinutes(b.open));
   };
 
-  
+  // Generate selectable times across all opening periods.
+  const getAvailableTimes = (): string[] => {
+    const openSlots = getOpenSlots();
 
-//   useEffect(() => {
-//   if (selectedDate && selectedTime) {
-//     const value = `${selectedDate} ${selectedTime}`;
-//     onChange(value);
-//     setScheduledAt(value); //  SAVE TO GLOBAL CART
-//   }
-// }, [selectedDate, selectedTime]);
+    if (openSlots.length === 0) return [];
 
-useEffect(() => {
-  if (selectedDate && selectedTime) {
-    // selectedDate = "2025-12-28"
-    // selectedTime = "11:15"
+    const now = getRestaurantToday();
+    const restaurantToday = formatISO(now);
 
-    const localDateTime = `${selectedDate}T${selectedTime}:00`;
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
 
-    // Convert local time → ISO
-    const iso = new Date(localDateTime).toISOString();
+    const earliestAllowed =
+      selectedDate === restaurantToday
+        ? Math.ceil(
+            (nowMinutes + MIN_BUFFER_MINUTES) / SLOT_INTERVAL
+          ) * SLOT_INTERVAL
+        : 0;
 
-    onChange(iso);
-    setScheduledAt(iso); //  STORE ISO STRING
-  }
-}, [selectedDate, selectedTime]);
+    const availableTimes = new Set<string>();
 
-  const days = getDays();
-  const slots = selectedDate ? getSlots() : [];
+    for (const slot of openSlots) {
+      const openMinutes = toMinutes(slot.open);
+      const closeMinutes = toMinutes(slot.close);
+
+      // Preserve the current same-day interval behavior.
+      // Overnight periods are handled separately below.
+      if (closeMinutes < openMinutes) {
+        for (
+          let minutes = Math.max(openMinutes, earliestAllowed);
+          minutes < 24 * 60;
+          minutes += SLOT_INTERVAL
+        ) {
+          availableTimes.add(toTime(minutes));
+        }
+
+        // After midnight belongs to the following calendar day.
+        // Do not incorrectly offer those times on the selected day.
+        continue;
+      }
+
+      const startMinutes = Math.max(openMinutes, earliestAllowed);
+
+      for (
+        let minutes = startMinutes;
+        minutes < closeMinutes;
+        minutes += SLOT_INTERVAL
+      ) {
+        availableTimes.add(toTime(minutes));
+      }
+    }
+
+    return Array.from(availableTimes).sort(
+      (a, b) => toMinutes(a) - toMinutes(b)
+    );
+  };
+
+  // Save selected restaurant-local wall-clock time.
+  useEffect(() => {
+    if (!selectedDate || !selectedTime) {
+      onChange("");
+      setScheduledAt("");
+      return;
+    }
+
+    const value = `${selectedDate}T${selectedTime}:00`;
+
+    onChange(value);
+    setScheduledAt(value);
+  }, [selectedDate, selectedTime, onChange, setScheduledAt]);
+
+  const days = getNext7Days();
+  const slots = selectedDate ? getAvailableTimes() : [];
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-4">
+    <div className="space-y-4 rounded-xl border border-gray-200 bg-white p-4">
       <h3 className="text-sm font-semibold text-gray-700">
-        Select day & time
+        Select day &amp; time
       </h3>
 
       {/* DAY SELECTOR */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {days.map((d) => (
+      <div className="flex gap-2 overflow-x-auto">
+        {days.map((day) => (
           <button
-            key={d.value}
-            onClick={() => setSelectedDate(d.value)}
-            className={`px-3 py-2 rounded-lg text-sm text-center border min-w-[90px]
-              ${
-                selectedDate === d.value
-                  ? "bg-green-100 border-green-400 text-green-800"
-                  : "bg-white border-gray-200 text-gray-600"
-              }
-            `}
+            key={day.value}
+            type="button"
+            onClick={() => {
+              setSelectedDate(day.value);
+              setSelectedTime("");
+            }}
+            className={`whitespace-nowrap rounded-lg border px-3 py-2 text-sm ${
+              selectedDate === day.value
+                ? "border-green-400 bg-green-100 text-green-800"
+                : "border-gray-200 bg-white text-gray-600"
+            }`}
           >
-            <div className="font-medium">{d.label}</div>
-            <div className="text-xs text-gray-500">{d.date}</div>
+            {day.label}
           </button>
         ))}
       </div>
 
-      {/* TIME */}
-      <div className="flex flex-col gap-1">
-        <label className="text-sm text-gray-600">Time</label>
-        <select
-          className="border border-gray-200 rounded-md px-3 py-2 text-sm"
-          value={selectedTime}
-          disabled={!selectedDate}
-          onChange={(e) => setSelectedTime(e.target.value)}
-        >
-          {!selectedDate && <option>Select day first</option>}
-          {slots.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* <button
-        disabled={!selectedDate || !selectedTime}
-        className="w-full bg-green-100 hover:bg-green-200 text-gray-700 font-medium py-2 rounded-lg"
+      {/* TIME SELECTOR */}
+      <select
+        className="w-full rounded-md border px-3 py-2 text-sm"
+        value={selectedTime}
+        disabled={!selectedDate || slots.length === 0}
+        onChange={(event) => setSelectedTime(event.target.value)}
       >
-        Confirm Schedule
-      </button> */}
+        <option value="">
+          {!selectedDate
+            ? "Select day first"
+            : slots.length === 0
+              ? "No available slots"
+              : "Select time"}
+        </option>
+
+        {slots.map((time) => (
+          <option key={time} value={time}>
+            {time}
+          </option>
+        ))}
+      </select>
+
+      <p className="text-xs text-gray-500">
+        Times shown in restaurant local time.
+      </p>
     </div>
   );
 }

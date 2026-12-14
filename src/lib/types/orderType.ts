@@ -1,11 +1,14 @@
+import { cartModifierItem } from "./cartDataType";
 
 
 export type OrderProductT = {
-  id: string;
+  id?: string;
+  productId: string;
   orderMasterId: string;
 
   name: string;
-  price: number;        // base price per item
+  //price: number;        // base price per item
+  basePrice?: number;
   quantity: number;
   itemSubtotal:number;
 
@@ -25,6 +28,8 @@ export type OrderProductT = {
   status: string;
   userId: string;
   productDesc?: string;
+   modifiers?: cartModifierItem[];
+   note?: string; 
 };
 
 

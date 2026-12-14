@@ -51,31 +51,35 @@ export const SiteProvider: React.FC<Props> = ({
     useState<string[]>([]);
   const [allProduct, setAllProduct] = useState<ProductType[]>([]);
   const [productToSearchQuery, setProductToSearchQuery] = useState("");
+  const [customerData, setCustomerData] = useState<any>(null);
+const [isStoreOpen, setIsStoreOpen] = useState<boolean | null>(null);
+  const [customerAddressIsCompleteA, setCustomerAddressIsCompleteA] =
+    useState<boolean>(false);
   // useEffect(() => {
   //   getAllSettings().then(setSettings).catch(console.error);
   // }, []);
-useEffect(() => {
-  getAllSettings()
-    .then((fetched) => {
-      setSettings({
-        // Default values from .env
-        currency: process.env.NEXT_PUBLIC_DEFAULT_CURRENCY as string,
-        locale: process.env.NEXT_PUBLIC_DEFAULT_LOCALE as string,
+  useEffect(() => {
+    getAllSettings()
+      .then((fetched) => {
+        setSettings({
+          // Default values from .env
+          currency: process.env.NEXT_PUBLIC_DEFAULT_CURRENCY as string,
+          locale: process.env.NEXT_PUBLIC_DEFAULT_LOCALE as string,
 
-        // Now include everything from Firestore
-        ...fetched,  // this overwrites defaults if Firestore has values
-      });
-    })
-    .catch((err) => {
-      console.error("Error fetching settings:", err);
+          // Now include everything from Firestore
+          ...fetched,  // this overwrites defaults if Firestore has values
+        });
+      })
+      .catch((err) => {
+        console.error("Error fetching settings:", err);
 
-      // Fallback to .env if Firestore fails
-      setSettings({
-        currency: process.env.NEXT_PUBLIC_DEFAULT_CURRENCY as string,
-        locale: process.env.NEXT_PUBLIC_DEFAULT_LOCALE as string,
+        // Fallback to .env if Firestore fails
+        setSettings({
+          currency: process.env.NEXT_PUBLIC_DEFAULT_CURRENCY as string,
+          locale: process.env.NEXT_PUBLIC_DEFAULT_LOCALE as string,
+        });
       });
-    });
-}, []);
+  }, []);
 
 
 
@@ -93,21 +97,49 @@ useEffect(() => {
     }
   }, []);
 
-  useEffect(() => {
-    const deliveryType = window.localStorage.getItem("delivery_type") as string;
-    if (deliveryType !== undefined) {
-      const deliveryTypeS = JSON.parse(deliveryType) as string;
-      setDeliveryType(deliveryTypeS);
-    }
-    const customerEmail = window.localStorage.getItem(
-      "customer_email"
-    ) as string;
-    if (customerEmail !== undefined) {
-      const customerEmailS = JSON.parse(customerEmail) as string;
-      setCustomerEmailL(customerEmailS);
-    }
-  }, []);
+  // useEffect(() => {
+  //   const deliveryType = window.localStorage.getItem("delivery_type") as string;
+  //   if (deliveryType !== undefined) {
+  //     const deliveryTypeS = JSON.parse(deliveryType) as string;
+  //     setDeliveryType(deliveryTypeS);
+  //   }
+  //   const customerEmail = window.localStorage.getItem(
+  //     "customer_email"
+  //   ) as string;
+  //   if (customerEmail !== undefined) {
+  //     const customerEmailS = JSON.parse(customerEmail) as string;
+  //     setCustomerEmailL(customerEmailS);
+  //   }
+  // }, []);
 
+  
+  
+  useEffect(() => {
+  const storedDeliveryType = localStorage.getItem("delivery_type");
+
+  if (storedDeliveryType) {
+    try {
+      const value = JSON.parse(storedDeliveryType);
+
+      if (value === "pickup" || value === "delivery") {
+        setDeliveryType(value);
+      }
+    } catch {
+      setDeliveryType("pickup");
+    }
+  }
+
+  const storedEmail = localStorage.getItem("customer_email");
+
+  if (storedEmail) {
+    try {
+      setCustomerEmailL(JSON.parse(storedEmail));
+    } catch {
+      setCustomerEmailL("");
+    }
+  }
+}, []);
+  
   function togleMenu() {
     setIsOpen(!open);
   }
@@ -172,6 +204,12 @@ useEffect(() => {
     setDisablePickupCatDiscountIdsL(CatIds);
     localStorage.setItem("disablePickupCatDiscountIds", JSON.stringify(CatIds));
   }
+
+  function setCustomer(data: any) {
+    setCustomerData(data);
+  }
+
+ 
   return (
     <SiteContext.Provider
       value={{
@@ -207,6 +245,8 @@ useEffect(() => {
         setAdminSideBarToggleG,
         setCustomerEmailG,
         customerEmail,
+        customerData,
+        setCustomerData,
         setCustomerAddressIsComplete,
         customerAddressIsComplete,
         setProductCategoryIdG,
@@ -214,6 +254,8 @@ useEffect(() => {
         disablePickupCatDiscountIds,
         setDisablePickupCatDiscountIds,
         settings,
+        isStoreOpen,
+setIsStoreOpen,
       }}
     >
       {children}

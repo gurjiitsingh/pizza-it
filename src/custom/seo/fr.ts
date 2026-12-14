@@ -1,7 +1,7 @@
 export const SEO = {
-  title: "Pizz Italia – ",
+  title: "Food App – ",
   description:
-    "Authentic Indian food at Pizz Italia Gifhorn. Order online for delivery or visit us in Lower Saxony.",
+    "Authentic Indian food at Food App Gifhorn. Order online for delivery or visit us in Lower Saxony.",
 };
 
 
@@ -11,15 +11,15 @@ export const BRANDING = {
   offer_instruction: "",
   delivery_note: "Delivery is also available.",
   home_page_disclaimer:"",// "Food may differ from image.",
-  brand: "Pizz Italia",
+  brand: "Food App",
   tag_line: "",
-  brand_name: "Pizz Italia ",
+  brand_name: "Food App ",
    poweredBy: "Powered by",
     poweredByUrl: "http://www.gstadeveloper.com",
     copyright: {
       prefix: "Copyright ©",
       suffix: "All Rights Reserved by",
-      company: "Pizz Italia "
+      company: "Food App "
     },
 
 
@@ -30,7 +30,7 @@ export const BRANDING = {
   copyright: {
     prefix: "Copyright ©",
     suffix: "All Rights Reserved by",
-    company: "Pizz Italia ",
+    company: "Food App ",
   },
 },
 

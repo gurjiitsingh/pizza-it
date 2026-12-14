@@ -1,7 +1,7 @@
 export const SEO = {
-  title: "Pizz Italia – Bhogpur to Bholath Road, Bhatnura Lubana, Punjab 144201",
+  title: "Food App –  Carrer del Segle XX, 9, Horta-Guinardó, 08041 Barcelona, Spain",
   description:
-    "Authentic food at Pizza Italia , Bhogpur to Bholath Road, Bhatnura Lubana, Punjab 144201. Order online for delivery ",
+    "Authentic food at Food App , Carrer del Segle XX, 9, Horta-Guinardó, 08041 Barcelona, Spain. Order online for delivery ",
 };
 
 
@@ -11,15 +11,15 @@ export const BRANDING = {
   offer_instruction: "",
   delivery_note: "Delivery is also available.",
   home_page_disclaimer:"",// "Food may differ from image.",
-  brand: "Pizz Italia",
+  brand: "Food App",
   tag_line: "",
-  brand_name: "Pizz Italia ",
+  brand_name: "Food App ",
    poweredBy: "Powered by",
     poweredByUrl: "http://www.gstadeveloper.com",
     copyright: {
       prefix: "Copyright ©",
       suffix: "All Rights Reserved by",
-      company: "Pizz Italia "
+      company: "Food App "
     },
 
 
@@ -30,7 +30,7 @@ export const BRANDING = {
   copyright: {
     prefix: "Copyright ©",
     suffix: "All Rights Reserved by",
-    company: "Pizz Italia ",
+    company: "Food App ",
   },
 },
 

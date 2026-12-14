@@ -1,7 +1,7 @@
 import "@/app/globals.css";
 import { Toaster } from "react-hot-toast";
 import type { Metadata } from "next";
-import CartBottomWrapper from "@/components/CartBottom/CartBottomWrapper";
+import CartBottomWrapper from "@/custom/CartBottom/CartBottomWrapper";
 import "@/css/style.css";
 import UTMInitializer from "../UTMInitializer";
 import { Providers } from "../Providers";
@@ -9,7 +9,7 @@ import SafeSideCart from "./SafeSideCart";
 
 import { BargerMenu } from "@/components/Bargermenu/Menu";
 import Modal from "@/components/level-1/Modal";
-import Header from "@/custom/cus-components/Header";
+import Header from "@/custom/cus-com/Header";
 
 
 import { SEO } from "@/config/languages";
@@ -19,6 +19,7 @@ import { getDynamicSEO } from "@/lib/seo/getSeo";
 
 
 import FooterWrapper from "@/components/FooterWrapper";
+import TopMargin from "@/custom/cus-com/TopMargin";
 
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -76,7 +77,8 @@ export default function RootLayout({
               <Modal />
 
               <div className="flex flex-col gap-0 my-0">
-                <div className="z-50">
+                <TopMargin />
+                <div className="z-80">
                   <SafeSideCart />
                 </div>
 

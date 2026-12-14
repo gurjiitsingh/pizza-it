@@ -1,7 +1,7 @@
 export const SEO = {
-  title: "Pizz Italia – Bhogpur to Bholath Road, Bhatnura Lubana, Punjab 144201",
+  title: "Masala – Indisches Restaurant in Gifhorn, Niedersachsen",
   description:
-    "Authentic food at Pizza Italia , Bhogpur to Bholath Road, Bhatnura Lubana, Punjab 144201. Order online for delivery ",
+    "Genießen Sie authentische indische Küche bei Masala in Gifhorn. Jetzt online bestellen oder vor Ort besuchen.",
 };
 
 
@@ -10,16 +10,16 @@ export const BRANDING = {
   offer_instruction: "", // fallback for DB-driven value
   delivery_note: "Lieferung ist ebenfalls verfügbar.",
   home_page_disclaimer: "",//"Das Essen kann vom Bild abweichen",
-  brand: "Pizza Italia",
-  tag_line: "",
-  brand_name: "Pizza Italia",
+  brand: "Masala",
+  tag_line: "Taste of India",
+  brand_name: "Food App",
 
    poweredBy: "Bereitgestellt von",
   poweredByUrl: "https://www.gstadeveloper.com",
   copyright: {
     prefix: "Urheberrecht ©",
     suffix: "Alle Rechte vorbehalten von",
-    company: "Pizza Italia",
+    company: "Food App",
   },
 
 
@@ -30,15 +30,15 @@ export const BRANDING = {
   copyright: {
     prefix: "Copyright ©",
     suffix: "Alle Rechte vorbehalten von",
-    company: "Pizza Italia",
+    company: "Food App",
   },
 },
 
 
   // Order complete
   order_complete_heading: "Ihre Bestellung ist abgeschlossen",
-  pickup_time: "Abholen: 20–25 Minuten",
-  delivery_time: "Lieferzeit: 40–55 Minuten",
+  pickup_time: "",
+  delivery_time: " ",
 shop_more_button_order_complete: "Mehr einkaufen",
 
 

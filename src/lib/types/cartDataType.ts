@@ -3,23 +3,58 @@ import { ProductType } from "./productType";
 
 
 
+export type cartModifierItem = {
+  id: string;
+  name: string;
+  price: number;
+  groupId: string;
+  groupName: string;
+};
 
 export type cartProductType = {
-  id: string ;
+  id: string; // selected product (variant or normal)
+  uniqueKey?: string;
+  productMode?: string;
   price: number;
+  basePrice?: number;
+ 
   quantity: number;
-  stockQty: number | null;
+  currentStock: number | null;
+
   categoryId: string;
   productCat: string;
+
   name: string;
   image: string;
+
   taxRate: number | undefined;
   taxType: "inclusive" | "exclusive" | undefined;
 
-// variantId?: string;
-// variantName?: string;
-// notes?: string;
+  // ✅ OPTIONAL but useful
+  parentProductId?: string; // main pizza id
+
+  modifiers?: cartModifierItem[];
+
+  note?: string;
 };
+
+
+// export type cartProductType = {
+//   id: string ;
+//   price: number;
+//   quantity: number;
+//   currentStock: number | null;
+//   categoryId: string;
+//   productCat: string;
+//   name: string;
+//   image: string;
+//   taxRate: number | undefined;
+//   taxType: "inclusive" | "exclusive" | undefined;
+
+// // variantId?: string;
+// // variantName?: string;
+// // notes?: string;
+// };
 
 export type newOrderConditionType = {
   success: boolean;
@@ -31,14 +66,17 @@ export type CartItem = {
   name: string;
   price: number;
   quantity: number;
-  stockQty: number | null;
-
+  currentStock: number | null;
+  productMode?: string;
   // category + tax info copied from product
   categoryId: string;
   productCat: string;
   taxRate?: number;
   taxType?: 'inclusive' | 'exclusive';
   image: string;
+
+  modifiers?: cartModifierItem[];
+  note?: string; 
 };
 
 export type CartItemWithTax = CartItem & {
@@ -56,7 +94,12 @@ export type cartDataT = {
   image: string;
   isFeatured: boolean;
   name: string;
-  price: string;
+  uniqueKey: string;
+  modifiers?: cartModifierItem[];
+
+  note?: string;
+  price: number;
+  basePrice: number;
   purchaseSession: string | null;
   quantity: number;
   status: string;
@@ -76,21 +119,32 @@ export type cartDataT = {
 
 export type purchaseDataT = {
   userId: string | undefined;
-  cartData: ProductType[];
-  total: number;
-  totalDiscountG: number;
+
+  cartData?: ProductType[];
+  total?: number;
+  totalDiscountG?: number;
+
   address: {
     firstName: string;
     lastName: string;
-    //   password:string;
+
     userId: string | undefined;
     email: string;
     mobNo: string;
+
     addressLine1: string | undefined;
     addressLine2: string | undefined;
+
     city: string;
     state: string;
     zipCode: string;
+
+    // Spain / additional address fields
+    portal?: string;
+    staircase?: string;
+    floor?: string;
+    door?: string;
+    deliveryNotes?: string;
   };
 };
 
@@ -104,7 +158,14 @@ export type orderDataType = {
   email: string;
 
   tableNo: string | null;          // Only for DINE_IN
-  orderType: "DINE_IN" | "TAKEAWAY" | "DELIVERY" | "ONLINE";
+ orderType:
+  | "DELIVERY"
+  | "PICKUP"
+  | "DINE_IN"
+  | "TAKEAWAY"
+  | "ONLINE"
+  | "ONLINE-PICKUP"
+  | "ONLINE-DELIVERY";
 
   // -----------------------------
   // CART SNAPSHOT (REQUIRED)
